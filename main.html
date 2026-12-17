@@ -36,10 +36,8 @@
   const speakButton = document.querySelector('#speak');
   const stopButton = document.querySelector('#stop');
 
-  msg.text = document.querySelector('[name="text"]').value;
-
   function populateVoices() {
-    voices = speechSynthesis.getVoices();
+    voices = window.speechSynthesis.getVoices();
 
     if (!voices.length) {
       voicesDropdown.innerHTML = '<option value="">No voices available</option>';
@@ -56,35 +54,39 @@
         .join('');
   }
 
-  function setVoice() {
-    msg.voice = voices.find((voice) => voice.name === this.value) || null;
-    toggle(true);
+  function speak() {
+    const text = document.querySelector('[name="text"]').value.trim();
+    if (!text) return;
+
+    window.speechSynthesis.cancel();
+    msg.text = text;
+    msg.rate = document.querySelector('[name="rate"]').value;
+    msg.pitch = document.querySelector('[name="pitch"]').value;
+    window.speechSynthesis.speak(msg);
   }
 
-  function toggle(startOver = true) {
-    speechSynthesis.cancel();
+  function stop() {
+    window.speechSynthesis.cancel();
+  }
 
-    if (startOver) {
-      msg.text = document.querySelector('[name="text"]').value;
-      msg.rate = document.querySelector('[name="rate"]').value;
-      msg.pitch = document.querySelector('[name="pitch"]').value;
-
-      if (!msg.text.trim()) return;
-      speechSynthesis.speak(msg);
-    }
+  function setVoice() {
+    msg.voice = voices.find((voice) => voice.name === this.value) || null;
+    speak();
   }
 
   function setOption() {
     msg[this.name] = this.value;
-    toggle(true);
+    if (this.name !== 'text') {
+      speak();
+    }
   }
 
   populateVoices();
-  speechSynthesis.addEventListener('voiceschanged', populateVoices);
+  window.speechSynthesis.addEventListener('voiceschanged', populateVoices);
   voicesDropdown.addEventListener('change', setVoice);
   options.forEach((option) => option.addEventListener('change', setOption));
-  speakButton.addEventListener('click', () => toggle(true));
-  stopButton.addEventListener('click', () => toggle(false));
+  speakButton.addEventListener('click', speak);
+  stopButton.addEventListener('click', stop);
 </script>
 
 </body>
