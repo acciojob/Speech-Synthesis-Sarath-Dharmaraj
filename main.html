@@ -38,10 +38,15 @@
   const speakButton = document.querySelector('#speak');
   const stopButton = document.querySelector('#stop');
 
+  // Set initial values
+  msg.text = textInput.value;
+  msg.rate = Number(rateInput.value);
+  msg.pitch = Number(pitchInput.value);
+
   function populateVoices() {
     voices = window.speechSynthesis.getVoices();
 
-    if (!voices.length) {
+    if (voices.length === 0) {
       voicesDropdown.innerHTML = '<option value="">No voices available</option>';
       return;
     }
@@ -57,13 +62,15 @@
   }
 
   function speak() {
-    const text = textInput.value.trim();
-    if (!text) return;
+    if (!textInput.value || textInput.value.trim() === '') {
+      window.speechSynthesis.cancel();
+      return;
+    }
 
     window.speechSynthesis.cancel();
-    msg.text = text;
-    msg.rate = parseFloat(rateInput.value);
-    msg.pitch = parseFloat(pitchInput.value);
+    msg.text = textInput.value.trim();
+    msg.rate = Number(rateInput.value);
+    msg.pitch = Number(pitchInput.value);
     window.speechSynthesis.speak(msg);
   }
 
@@ -73,17 +80,23 @@
 
   function setVoice() {
     msg.voice = voices.find((voice) => voice.name === this.value) || null;
-    speak();
+    if (window.speechSynthesis.speaking) {
+      speak();
+    }
   }
 
   function updateRate() {
-    msg.rate = parseFloat(rateInput.value);
-    speak();
+    msg.rate = Number(rateInput.value);
+    if (window.speechSynthesis.speaking) {
+      speak();
+    }
   }
 
   function updatePitch() {
-    msg.pitch = parseFloat(pitchInput.value);
-    speak();
+    msg.pitch = Number(pitchInput.value);
+    if (window.speechSynthesis.speaking) {
+      speak();
+    }
   }
 
   populateVoices();
