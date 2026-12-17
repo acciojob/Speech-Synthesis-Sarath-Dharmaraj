@@ -37,8 +37,6 @@
   const stopButton = document.querySelector('#stop');
 
   msg.text = document.querySelector('[name="text"]').value;
-  msg.rate = document.querySelector('[name="rate"]').value;
-  msg.pitch = document.querySelector('[name="pitch"]').value;
 
   function populateVoices() {
     voices = speechSynthesis.getVoices();
@@ -58,40 +56,33 @@
         .join('');
   }
 
+  function setVoice() {
+    msg.voice = voices.find((voice) => voice.name === this.value) || null;
+    toggle(true);
+  }
+
   function toggle(startOver = true) {
     speechSynthesis.cancel();
 
     if (startOver) {
       msg.text = document.querySelector('[name="text"]').value;
+      msg.rate = document.querySelector('[name="rate"]').value;
+      msg.pitch = document.querySelector('[name="pitch"]').value;
+
       if (!msg.text.trim()) return;
       speechSynthesis.speak(msg);
     }
   }
 
-  function setVoice() {
-    msg.voice = voices.find((voice) => voice.name === this.value) || null;
-    if (speechSynthesis.speaking) {
-      toggle(true);
-    }
-  }
-
   function setOption() {
     msg[this.name] = this.value;
-    if (speechSynthesis.speaking && this.name !== 'text') {
-      toggle(true);
-    }
+    toggle(true);
   }
 
- 
   populateVoices();
   speechSynthesis.addEventListener('voiceschanged', populateVoices);
-
   voicesDropdown.addEventListener('change', setVoice);
-  options.forEach((option) => {
-    option.addEventListener('change', setOption);
-    option.addEventListener('input', setOption);
-  });
-
+  options.forEach((option) => option.addEventListener('change', setOption));
   speakButton.addEventListener('click', () => toggle(true));
   stopButton.addEventListener('click', () => toggle(false));
 </script>
