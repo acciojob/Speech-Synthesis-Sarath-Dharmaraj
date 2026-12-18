@@ -8,86 +8,99 @@
 </head>
 <body>
 
-    <div class="voiceinator">
+  <div class="voiceinator">
+    <h1>The Voiceinator 5000</h1>
 
-      <h1>The Voiceinator 5000</h1>
+    <select name="voice" id="voices">
+      <option value="">Select A Voice</option>
+    </select>
 
-      <select name="voice" id="voices">
-        <option value="">Select A Voice</option>
-      </select>
+    <label for="rate">Rate:</label>
+    <input id="rate" name="rate" type="range" min="0" max="3" value="1" step="0.1">
 
-      <label for="rate">Rate:</label>
-      <input name="rate" type="range" min="0" max="3" value="1" step="0.1">
+    <label for="pitch">Pitch:</label>
+    <input id="pitch" name="pitch" type="range" min="0" max="2" value="1" step="0.1">
 
-      <label for="pitch">Pitch:</label>
+    <textarea name="text">Hello! I love JavaScript 👍</textarea>
+    <button id="stop">Stop!</button>
+    <button id="speak">Speak</button>
+  </div>
 
-      <input name="pitch" type="range" min="0" max="2" value="1" step="0.1">
-      <textarea name="text">Hello! I love JavaScript 👍</textarea>
-      <button id="stop">Stop!</button>
-      <button id="speak">Speak</button>
+  <script>
+    const msg = new SpeechSynthesisUtterance();
+    let voices = [];
+    const voicesDropdown = document.querySelector('[name="voice"]');
+    const rateInput = document.querySelector('[name="rate"]');
+    const pitchInput = document.querySelector('[name="pitch"]');
+    const textInput = document.querySelector('[name="text"]');
+    const speakButton = document.querySelector('#speak');
+    const stopButton = document.querySelector('#stop');
 
-    </div>
+    msg.text = textInput.value;
+    msg.rate = parseFloat(rateInput.value);
+    msg.pitch = parseFloat(pitchInput.value);
 
-<script>
-  const msg = new SpeechSynthesisUtterance();
-  let voices = [];
-  const voicesDropdown = document.querySelector('[name="voice"]');
-  const options = document.querySelectorAll('[type="range"], [name="text"]');
-  const speakButton = document.querySelector('#speak');
-  const stopButton = document.querySelector('#stop');
+    function populateVoices() {
+      voices = window.speechSynthesis.getVoices();
 
-  function populateVoices() {
-    voices = window.speechSynthesis.getVoices();
+      if (!voices.length) {
+        voicesDropdown.innerHTML = '<option value="">No voices available</option>';
+        return;
+      }
 
-    if (!voices.length) {
-      voicesDropdown.innerHTML = '<option value="">No voices available</option>';
-      return;
+      voicesDropdown.innerHTML =
+        '<option value="">Select A Voice</option>' +
+        voices
+          .map(
+            (voice) =>
+              `<option value="${voice.name}">${voice.name} (${voice.lang})</option>`
+          )
+          .join('');
     }
 
-    voicesDropdown.innerHTML =
-      '<option value="">Select A Voice</option>' +
-      voices
-        .map(
-          (voice) =>
-            `<option value="${voice.name}">${voice.name} (${voice.lang})</option>`
-        )
-        .join('');
-  }
+    function speak() {
+      const text = textInput.value.trim();
+      if (!text) return;
 
-  function speak() {
-    const text = document.querySelector('[name="text"]').value.trim();
-    if (!text) return;
+      window.speechSynthesis.cancel();
+      msg.text = text;
+      msg.rate = parseFloat(rateInput.value);
+      msg.pitch = parseFloat(pitchInput.value);
+      window.speechSynthesis.speak(msg);
+    }
 
-    window.speechSynthesis.cancel();
-    msg.text = text;
-    msg.rate = document.querySelector('[name="rate"]').value;
-    msg.pitch = document.querySelector('[name="pitch"]').value;
-    window.speechSynthesis.speak(msg);
-  }
+    function stop() {
+      window.speechSynthesis.cancel();
+    }
 
-  function stop() {
-    window.speechSynthesis.cancel();
-  }
-
-  function setVoice() {
-    msg.voice = voices.find((voice) => voice.name === this.value) || null;
-    speak();
-  }
-
-  function setOption() {
-    msg[this.name] = this.value;
-    if (this.name !== 'text') {
+    function setVoice() {
+      msg.voice = voices.find((voice) => voice.name === this.value) || null;
       speak();
     }
-  }
 
-  populateVoices();
-  window.speechSynthesis.addEventListener('voiceschanged', populateVoices);
-  voicesDropdown.addEventListener('change', setVoice);
-  options.forEach((option) => option.addEventListener('change', setOption));
-  speakButton.addEventListener('click', speak);
-  stopButton.addEventListener('click', stop);
-</script>
+    function setRate() {
+      msg.rate = parseFloat(rateInput.value);
+      speak();
+    }
+
+    function setPitch() {
+      msg.pitch = parseFloat(pitchInput.value);
+      speak();
+    }
+
+    populateVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', populateVoices);
+    voicesDropdown.addEventListener('change', setVoice);
+
+    rateInput.addEventListener('input', setRate);
+    rateInput.addEventListener('change', setRate);
+
+    pitchInput.addEventListener('input', setPitch);
+    pitchInput.addEventListener('change', setPitch);
+
+    speakButton.addEventListener('click', speak);
+    stopButton.addEventListener('click', stop);
+  </script>
 
 </body>
 </html>
