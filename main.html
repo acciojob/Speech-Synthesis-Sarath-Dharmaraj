@@ -32,21 +32,14 @@
   const msg = new SpeechSynthesisUtterance();
   let voices = [];
   const voicesDropdown = document.querySelector('[name="voice"]');
-  const rateInput = document.querySelector('[name="rate"]');
-  const pitchInput = document.querySelector('[name="pitch"]');
-  const textInput = document.querySelector('[name="text"]');
+  const options = document.querySelectorAll('[type="range"], [name="text"]');
   const speakButton = document.querySelector('#speak');
   const stopButton = document.querySelector('#stop');
-
-  // Set initial values
-  msg.text = textInput.value;
-  msg.rate = Number(rateInput.value);
-  msg.pitch = Number(pitchInput.value);
 
   function populateVoices() {
     voices = window.speechSynthesis.getVoices();
 
-    if (voices.length === 0) {
+    if (!voices.length) {
       voicesDropdown.innerHTML = '<option value="">No voices available</option>';
       return;
     }
@@ -62,15 +55,13 @@
   }
 
   function speak() {
-    if (!textInput.value || textInput.value.trim() === '') {
-      window.speechSynthesis.cancel();
-      return;
-    }
+    const text = document.querySelector('[name="text"]').value.trim();
+    if (!text) return;
 
     window.speechSynthesis.cancel();
-    msg.text = textInput.value.trim();
-    msg.rate = Number(rateInput.value);
-    msg.pitch = Number(pitchInput.value);
+    msg.text = text;
+    msg.rate = document.querySelector('[name="rate"]').value;
+    msg.pitch = document.querySelector('[name="pitch"]').value;
     window.speechSynthesis.speak(msg);
   }
 
@@ -80,21 +71,12 @@
 
   function setVoice() {
     msg.voice = voices.find((voice) => voice.name === this.value) || null;
-    if (window.speechSynthesis.speaking) {
-      speak();
-    }
+    speak();
   }
 
-  function updateRate() {
-    msg.rate = Number(rateInput.value);
-    if (window.speechSynthesis.speaking) {
-      speak();
-    }
-  }
-
-  function updatePitch() {
-    msg.pitch = Number(pitchInput.value);
-    if (window.speechSynthesis.speaking) {
+  function setOption() {
+    msg[this.name] = this.value;
+    if (this.name !== 'text') {
       speak();
     }
   }
@@ -102,13 +84,7 @@
   populateVoices();
   window.speechSynthesis.addEventListener('voiceschanged', populateVoices);
   voicesDropdown.addEventListener('change', setVoice);
-
-  rateInput.addEventListener('input', updateRate);
-  rateInput.addEventListener('change', updateRate);
-
-  pitchInput.addEventListener('input', updatePitch);
-  pitchInput.addEventListener('change', updatePitch);
-
+  options.forEach((option) => option.addEventListener('change', setOption));
   speakButton.addEventListener('click', speak);
   stopButton.addEventListener('click', stop);
 </script>
